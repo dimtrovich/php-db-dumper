@@ -22,12 +22,19 @@ class Exception extends BaseException
     public const DATABASE_TABLE_NOT_FOUND      = 402;
     public const FILE_FAIL_TO_READ             = 501;
     public const FILE_FAIL_TO_WRITE            = 502;
-    /** @deprecated Use FILE_FAIL_TO_READ */
-    public const FILE_FAILL_TO_READ            = self::FILE_FAIL_TO_READ;
-    /** @deprecated Use FILE_FAIL_TO_WRITE */
-    public const FILE_FAILL_TO_WRITE           = self::FILE_FAIL_TO_WRITE;
-    public const FILE_NOT_WRITABLE             = 503;
-    public const PDO_EXCEPTION                 = 1601;
+
+    /**
+     * @deprecated Use FILE_FAIL_TO_READ
+     */
+    public const FILE_FAILL_TO_READ = self::FILE_FAIL_TO_READ;
+
+    /**
+     * @deprecated Use FILE_FAIL_TO_WRITE
+     */
+    public const FILE_FAILL_TO_WRITE = self::FILE_FAIL_TO_WRITE;
+
+    public const FILE_NOT_WRITABLE = 503;
+    public const PDO_EXCEPTION     = 1601;
 
     /**
      * Error meta information
@@ -67,7 +74,9 @@ class Exception extends BaseException
         return new self('Writing to file failed! Probably, there is no more free space left?', self::FILE_FAIL_TO_WRITE);
     }
 
-    /** @deprecated Use failedToWrite() */
+    /**
+     * @deprecated Use failedToWrite()
+     */
     public static function failledToWrite(): self
     {
         return self::failedToWrite();
@@ -78,7 +87,9 @@ class Exception extends BaseException
         return new self(sprintf('Couldn\'t open backup file "%s"', $filename), self::FILE_FAIL_TO_READ);
     }
 
-    /** @deprecated Use failedToRead() */
+    /**
+     * @deprecated Use failedToRead()
+     */
     public static function failledToRead($filename): self
     {
         return self::failedToRead((string) $filename);
