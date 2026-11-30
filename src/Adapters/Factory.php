@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of dimtrovich/db-dumper".
+ * This file is part of dimtrovich/db-dumper.
  *
  * (c) 2024 Dimitri Sitchet Tomkeu <devcode.dst@gmail.com>
  *
@@ -34,7 +34,7 @@ abstract class Factory
     }
 
     /**
-     * Create an instance of compressor
+     * Create an instance of database adapter
      *
      * @internal
      *
@@ -396,9 +396,12 @@ abstract class Factory
             $colInfo['type'] = $colParts[0];
         }
 
+        $numericalTypes        = array_map('strtolower', $mapTypes['numerical'] ?? []);
+        $blobTypes             = array_map('strtolower', $mapTypes['blob'] ?? []);
+        $normalizedType        = strtolower($colInfo['type']);
         $colInfo['type_sql']   = $type;
-        $colInfo['is_numeric'] = in_array($colInfo['type'], $mapTypes['numerical'], true);
-        $colInfo['is_blob']    = in_array($colInfo['type'], $mapTypes['blob'], true);
+        $colInfo['is_numeric'] = in_array($normalizedType, $numericalTypes, true);
+        $colInfo['is_blob']    = in_array($normalizedType, $blobTypes, true);
         $colInfo['is_virtual'] = false;
 
         return $colInfo;

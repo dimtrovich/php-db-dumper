@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of dimtrovich/db-dumper".
+ * This file is part of dimtrovich/db-dumper.
  *
  * (c) 2024 Dimitri Sitchet Tomkeu <devcode.dst@gmail.com>
  *
@@ -31,7 +31,7 @@ final class Option
     public array $exclude_tables            = [];
     public array $include_views             = [];
     public array $init_commands             = [];
-    public array $no_data                   = [];
+    public array|bool $no_data              = [];
     public bool $if_not_exists              = false;
     public bool $reset_auto_increment       = false;
     public bool $add_drop_database          = false;
@@ -43,7 +43,7 @@ final class Option
     public bool $disable_keys               = true;
     public bool $extended_insert            = true;
     public bool $events                     = false;
-    public bool $hex_blob                   = true;   // faster than escaped onent
+    public bool $hex_blob                   = true;   // faster than escaped content
     public bool $insert_ignore              = false;
     public bool $no_autocommit              = true;
     public bool $no_create_db               = false;

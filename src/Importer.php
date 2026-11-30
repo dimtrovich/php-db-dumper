@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of dimtrovich/db-dumper".
+ * This file is part of dimtrovich/db-dumper.
  *
  * (c) 2024 Dimitri Sitchet Tomkeu <devcode.dst@gmail.com>
  *
@@ -74,8 +74,8 @@ class Importer
             while (! feof($handle)) {
                 $line = fgets($handle);
 
-                if (substr($line, 0, 2) === '--' || ! $line) {
-                    continue; // skip comments
+                if ($line === false || trim($line) === '' || str_starts_with(ltrim($line), '--')) {
+                    continue; // skip comments and blank lines
                 }
 
                 $buffer .= $line;
@@ -83,7 +83,7 @@ class Importer
                 // if it has a semicolon at the end, it's the end of the query
                 if (';' === substr(rtrim($line), -1, 1)) {
                     if (false !== $affectedRows = $this->pdo->exec($buffer)) {
-                        if (preg_match('/^CREATE TABLE `([^`]+)`/i', $buffer, $tableName)) {
+                        if (preg_match('/^CREATE TABLE(?: IF NOT EXISTS)? `([^`]+)`/i', $buffer, $tableName)) {
                             $this->event->emit('table.create', $tableName[1]);
                         }
                         if (preg_match('/^INSERT INTO `([^`]+)`/i', $buffer, $tableName)) {
@@ -98,11 +98,11 @@ class Importer
             throw Exception::pdoException($e->getMessage(), $buffer);
         } finally {
             fclose($handle);
-            unlink($filename);
-        }
+            @unlink($filename);
 
-        if ($this->option->disable_foreign_keys_check && '' !== $enableForeignKeysCheck = $this->adapter->endDisableForeignKeysCheck()) {
-            $this->pdo->exec($enableForeignKeysCheck);
+            if ($this->option->disable_foreign_keys_check && '' !== $enableForeignKeysCheck = $this->adapter->endDisableForeignKeysCheck()) {
+                $this->pdo->exec($enableForeignKeysCheck);
+            }
         }
     }
 
@@ -126,7 +126,10 @@ class Importer
             return null;
         }
 
-        if (! fwrite($dstFile, $this->compressor->read())) {
+        if (false === fwrite($dstFile, $this->compressor->read())) {
+            fclose($dstFile);
+            $this->compressor->close();
+
             return null;
         }
 

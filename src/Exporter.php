@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of dimtrovich/db-dumper".
+ * This file is part of dimtrovich/db-dumper.
  *
  * (c) 2024 Dimitri Sitchet Tomkeu <devcode.dst@gmail.com>
  *
@@ -92,7 +92,7 @@ class Exporter
             }
         }
 
-        // Store server settings and use sanner defaults to dump
+        // Store server settings and use saner defaults to dump
         $this->compressor->write($this->adapter->backupParameters());
 
         if ($this->option->databases) {
@@ -251,7 +251,7 @@ class Exporter
                 $header .= '-- ' . PHP_EOL . trim($this->option->message) . PHP_EOL;
             }
 
-            $header .= '-- ' . PHP_EOL . $divider . PHP_EOL . PHP_EOL;
+            $header .= '-- ' . PHP_EOL . '-- ' . $divider . PHP_EOL . PHP_EOL;
         }
 
         return $header;
@@ -283,20 +283,21 @@ class Exporter
      */
     private function getDatabaseStructureTables()
     {
-        $tables = $this->pdo->query($this->adapter->showTables($this->database));
+        $tables = $this->pdo->query($this->adapter->showTables($this->database), PDO::FETCH_NUM);
 
         // Listing all tables from database
         if ($this->option->include_tables === []) {
             // include all tables for now, blacklisting happens later
             foreach ($tables as $row) {
-                $this->tables[] = current($row);
+                $this->tables[] = $row[0];
             }
         } else {
             // include only the tables mentioned in include-tables
             foreach ($tables as $row) {
-                if (in_array(current($row), $this->option->include_tables, true)) {
-                    $this->tables[] = current($row);
-                    $elem           = array_search(current($row), $this->option->include_tables, true);
+                $table = $row[0];
+                if (in_array($table, $this->option->include_tables, true)) {
+                    $this->tables[] = $table;
+                    $elem           = array_search($table, $this->option->include_tables, true);
                     unset($this->option->include_tables[$elem]);
                 }
             }
@@ -305,24 +306,25 @@ class Exporter
 
     /**
      * Reads view names from database.
-     * Fills $this->tables array so they will be dumped later.
+     * Fills $this->views array so they will be dumped later.
      */
     private function getDatabaseStructureViews()
     {
-        $views = $this->pdo->query($this->adapter->showViews($this->database));
+        $views = $this->pdo->query($this->adapter->showViews($this->database), PDO::FETCH_NUM);
 
         // Listing all views from database
         if ($this->option->include_views === []) {
             // include all views for now, blacklisting happens later
             foreach ($views as $row) {
-                $this->views[] = current($row);
+                $this->views[] = $row[0];
             }
         } else {
-            // include only the tables mentioned in include-tables
+            // include only the views mentioned in include-views
             foreach ($views as $row) {
-                if (in_array(current($row), $this->option->include_views, true)) {
-                    $this->views[] = current($row);
-                    $elem          = array_search(current($row), $this->option->include_views, true);
+                $view = $row[0];
+                if (in_array($view, $this->option->include_views, true)) {
+                    $this->views[] = $view;
+                    $elem          = array_search($view, $this->option->include_views, true);
                     unset($this->option->include_views[$elem]);
                 }
             }
@@ -331,27 +333,27 @@ class Exporter
 
     /**
      * Reads trigger names from database.
-     * Fills $this->tables array so they will be dumped later.
+     * Fills $this->triggers array so they will be dumped later.
      */
     private function getDatabaseStructureTriggers()
     {
         // Listing all triggers from database
-        if ($this->option->skip_triggers) {
-            foreach ($this->pdo->query($this->adapter->showTriggers($this->database)) as $row) {
-                $this->triggers[] = $row['Trigger'];
+        if (! $this->option->skip_triggers) {
+            foreach ($this->pdo->query($this->adapter->showTriggers($this->database), PDO::FETCH_ASSOC) as $row) {
+                $this->triggers[] = $row['Trigger'] ?? $row['name'] ?? '';
             }
         }
     }
 
     /**
      * Reads procedure names from database.
-     * Fills $this->tables array so they will be dumped later.
+     * Fills $this->procedures array so they will be dumped later.
      */
     private function getDatabaseStructureProcedures(): void
     {
         // Listing all procedures from database
         if ($this->option->routines) {
-            foreach ($this->pdo->query($this->adapter->showProcedures($this->database)) as $row) {
+            foreach ($this->pdo->query($this->adapter->showProcedures($this->database), PDO::FETCH_ASSOC) as $row) {
                 $this->procedures[] = $row['procedure_name'];
             }
         }
@@ -359,13 +361,13 @@ class Exporter
 
     /**
      * Reads functions names from database.
-     * Fills $this->tables array so they will be dumped later.
+     * Fills $this->functions array so they will be dumped later.
      */
     private function getDatabaseStructureFunctions(): void
     {
         // Listing all functions from database
         if ($this->option->routines) {
-            foreach ($this->pdo->query($this->adapter->showFunctions($this->database)) as $row) {
+            foreach ($this->pdo->query($this->adapter->showFunctions($this->database), PDO::FETCH_ASSOC) as $row) {
                 $this->functions[] = $row['function_name'];
             }
         }
@@ -373,13 +375,13 @@ class Exporter
 
     /**
      * Reads event names from database.
-     * Fills $this->tables array so they will be dumped later.
+     * Fills $this->events array so they will be dumped later.
      */
     private function getDatabaseStructureEvents(): void
     {
         // Listing all events from database
         if ($this->option->events) {
-            foreach ($this->pdo->query($this->adapter->showEvents($this->database)) as $row) {
+            foreach ($this->pdo->query($this->adapter->showEvents($this->database), PDO::FETCH_ASSOC) as $row) {
                 $this->events[] = $row['event_name'];
             }
         }
@@ -419,13 +421,14 @@ class Exporter
 
             $this->getTableStructure($table);
 
-            if ([] === $this->option->no_data) { // don't break compatibility with old trigger
-                $this->listValues($table);
-            } elseif ([] !== $this->option->no_data || $this->matches($table, $this->option->no_data)) {
+            if (
+                $this->option->no_data === true
+                || (is_array($this->option->no_data) && $this->option->no_data !== [] && $this->matches($table, $this->option->no_data))
+            ) {
                 continue;
-            } else {
-                $this->listValues($table);
             }
+
+            $this->listValues($table);
         }
     }
 
@@ -471,7 +474,7 @@ class Exporter
      */
     private function exportProcedures()
     {
-        // Exporting triggers one by one
+        // Exporting procedures one by one
         foreach ($this->procedures as $procedure) {
             $this->getProcedureStructure($procedure);
         }
@@ -482,7 +485,7 @@ class Exporter
      */
     private function exportFunctions()
     {
-        // Exporting triggers one by one
+        // Exporting functions one by one
         foreach ($this->functions as $function) {
             $this->getFunctionStructure($function);
         }
@@ -493,7 +496,7 @@ class Exporter
      */
     private function exportEvents()
     {
-        // Exporting triggers one by one
+        // Exporting events one by one
         foreach ($this->events as $event) {
             $this->getEventStructure($event);
         }
@@ -515,7 +518,7 @@ class Exporter
 
             $stmt = $this->adapter->showCreateTable($tableName);
 
-            foreach ($this->pdo->query($stmt) as $r) {
+            foreach ($this->pdo->query($stmt, PDO::FETCH_ASSOC) as $r) {
                 $this->compressor->write($ret);
 
                 if ($this->option->add_drop_table) {
@@ -580,7 +583,7 @@ class Exporter
         $stmt = $this->adapter->showCreateView($viewName);
 
         // create views as tables, to resolve dependencies
-        foreach ($this->pdo->query($stmt) as $r) {
+        foreach ($this->pdo->query($stmt, PDO::FETCH_ASSOC) as $r) {
             if ($this->option->add_drop_table) {
                 $this->compressor->write($this->adapter->dropView($viewName));
             }
@@ -624,7 +627,7 @@ class Exporter
 
         // create views, to resolve dependencies
         // replacing tables with views
-        foreach ($this->pdo->query($stmt) as $r) {
+        foreach ($this->pdo->query($stmt, PDO::FETCH_ASSOC) as $r) {
             // because we must replace table with view, we should delete it
             $this->compressor->write($this->adapter->dropView($viewName));
             $this->compressor->write($this->adapter->createView($r));
@@ -640,7 +643,7 @@ class Exporter
     {
         $stmt = $this->adapter->showCreateTrigger($triggerName);
 
-        foreach ($this->pdo->query($stmt) as $r) {
+        foreach ($this->pdo->query($stmt, PDO::FETCH_ASSOC) as $r) {
             if ($this->option->add_drop_trigger) {
                 $this->compressor->write($this->adapter->addDropTrigger($triggerName));
             }
@@ -665,7 +668,7 @@ class Exporter
 
         $stmt = $this->adapter->showCreateProcedure($procedureName);
 
-        foreach ($this->pdo->query($stmt) as $r) {
+        foreach ($this->pdo->query($stmt, PDO::FETCH_ASSOC) as $r) {
             $this->compressor->write($this->adapter->createProcedure($r));
 
             return;
@@ -687,7 +690,7 @@ class Exporter
 
         $stmt = $this->adapter->showCreateFunction($functionName);
 
-        foreach ($this->pdo->query($stmt) as $r) {
+        foreach ($this->pdo->query($stmt, PDO::FETCH_ASSOC) as $r) {
             $this->compressor->write($this->adapter->createFunction($r));
 
             return;
@@ -709,7 +712,7 @@ class Exporter
 
         $stmt = $this->adapter->showCreateEvent($eventName);
 
-        foreach ($this->pdo->query($stmt) as $r) {
+        foreach ($this->pdo->query($stmt, PDO::FETCH_ASSOC) as $r) {
             $this->compressor->write($this->adapter->createEvent($r));
 
             return;

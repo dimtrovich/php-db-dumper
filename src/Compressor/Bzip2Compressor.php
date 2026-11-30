@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of dimtrovich/db-dumper".
+ * This file is part of dimtrovich/db-dumper.
  *
  * (c) 2024 Dimitri Sitchet Tomkeu <devcode.dst@gmail.com>
  *
@@ -32,6 +32,8 @@ class Bzip2Compressor extends Factory
      */
     public function open(string $filename, string $mode = 'w'): bool
     {
+        // bzopen() n'accepte que 'r' ou 'w' (sans modificateur 'b')
+        $mode          = str_replace('b', '', $mode);
         $this->handler = bzopen($filename, $mode);
         if (false === $this->handler) {
             throw Exception::fileNotWritable($filename);
@@ -59,11 +61,17 @@ class Bzip2Compressor extends Factory
      */
     public function read(): string
     {
-        return '';
-        /* while (!bzeof($this->handler)) {
-            // Read buffer-size bytes
-            $content .= bzread($this->handler, 4096); // read 4kb at a time
-        } */
+        $content = '';
+
+        while ($this->handler !== false) {
+            $chunk = bzread($this->handler, 4096);
+            if ($chunk === false || $chunk === '') {
+                break;
+            }
+            $content .= $chunk;
+        }
+
+        return $content;
     }
 
     /**

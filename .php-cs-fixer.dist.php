@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of dimtrovich/db-dumper".
+ * This file is part of dimtrovich/db-dumper.
  *
  * (c) 2024 Dimitri Sitchet Tomkeu <devcode.dst@gmail.com>
  *
@@ -37,7 +37,7 @@ $options = [
 ];
 
 return Factory::create(new Blitz(), $overrides, $options)->forLibrary(
-    'dimtrovich/db-dumper"',
+    'dimtrovich/db-dumper',
     'Dimitri Sitchet Tomkeu',
     'devcode.dst@gmail.com',
     2024
