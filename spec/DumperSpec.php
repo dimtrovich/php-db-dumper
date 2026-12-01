@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of dimtrovich/db-dumper".
+ * This file is part of dimtrovich/db-dumper.
  *
  * (c) 2024 Dimitri Sitchet Tomkeu <devcode.dst@gmail.com>
  *
@@ -10,6 +10,7 @@
  */
 
 use Dimtrovich\DbDumper\Dumper;
+use Dimtrovich\DbDumper\Option;
 
 use function Kahlan\expect;
 
@@ -24,7 +25,7 @@ describe('Dumper', function () {
 
         expect($fake->getOption()->add_drop_database)->toBeFalsy();
 
-        $option = new Dimtrovich\DbDumper\Option(['add_drop_database' => true]);
+        $option = new Option(['add_drop_database' => true]);
         $fake->setOption($option);
 
         expect($fake->getOption()->add_drop_database)->toBeTruthy();

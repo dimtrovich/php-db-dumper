@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of dimtrovich/db-dumper".
+ * This file is part of dimtrovich/db-dumper.
  *
  * (c) 2024 Dimitri Sitchet Tomkeu <devcode.dst@gmail.com>
  *
@@ -79,7 +79,7 @@ describe('Exporter', function () {
         expect(str_contains($content, 'CREATE TABLE `users`'))->toBeTruthy();
 
         expect(
-            str_contains($content, "INSERT INTO `users` VALUES (1,'Shellie Wolfe','(275) 245-4857','Turkey','scelerisque.lorem@outlook.couk')")
+            str_contains($content, "INSERT INTO `users` VALUES (1,'Shellie Wolfe','(275) 245-4857','Turkey','scelerisque.lorem@outlook.couk')"),
         )->toBeTruthy();
 
         unlink($database);

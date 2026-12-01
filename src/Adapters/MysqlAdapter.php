@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of dimtrovich/db-dumper".
+ * This file is part of dimtrovich/db-dumper.
  *
  * (c) 2024 Dimitri Sitchet Tomkeu <devcode.dst@gmail.com>
  *
@@ -169,7 +169,7 @@ class MysqlAdapter extends Factory
             . self::DEFINER_RE . '(?:\s+SQL SECURITY (?:DEFINER|INVOKER))?)?\s+(VIEW .+)$/',
             '/*!50001 \1 */' . PHP_EOL . $definerStr . '/*!50001 \3 */',
             $viewStmt,
-            1
+            1,
         )) {
             $viewStmt = $viewStmtReplaced;
         }
@@ -192,7 +192,7 @@ class MysqlAdapter extends Factory
             '/^(CREATE)\s+(' . self::DEFINER_RE . ')?\s+(TRIGGER\s.*)$/s',
             '/*!50003 \1*/ ' . $definerStr . '/*!50003 \3 */',
             $triggerStmt,
-            1
+            1,
         )) {
             $triggerStmt = $triggerStmtReplaced;
         }
@@ -219,7 +219,7 @@ class MysqlAdapter extends Factory
                 '/^(CREATE)\s+(' . self::DEFINER_RE . ')?\s+(PROCEDURE\s.*)$/s',
                 '\1 \3',
                 $procedureStmt,
-                1
+                1,
             )) {
                 $procedureStmt = $procedureStmtReplaced;
             }
@@ -255,7 +255,7 @@ class MysqlAdapter extends Factory
                 '/^(CREATE)\s+(' . self::DEFINER_RE . ')?\s+(FUNCTION\s.*)$/s',
                 '\1 \3',
                 $functionStmt,
-                1
+                1,
             )) {
                 $functionStmt = $functionStmtReplaced;
             }
@@ -302,7 +302,7 @@ class MysqlAdapter extends Factory
             '/^(CREATE)\s+(' . self::DEFINER_RE . ')?\s+(EVENT\s.*)$/s',
             '/*!50106 \1*/ ' . $definerStr . '/*!50106 \3 */',
             $eventStmt,
-            1
+            1,
         )) {
             $eventStmt = $eventStmtReplaced;
         }

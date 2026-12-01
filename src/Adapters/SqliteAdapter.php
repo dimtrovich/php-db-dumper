@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of dimtrovich/db-dumper".
+ * This file is part of dimtrovich/db-dumper.
  *
  * (c) 2024 Dimitri Sitchet Tomkeu <devcode.dst@gmail.com>
  *
@@ -60,7 +60,7 @@ class SqliteAdapter extends Factory
         $createTable = $row['Create Table'];
 
         if ($this->option->reset_auto_increment) {
-            $createTable = 'DELETE FROM sqlite_sequence WHERE name=\'' . $row['Table'] . '\'' . PHP_EOL . $createTable;
+            $createTable = 'DELETE FROM sqlite_sequence WHERE name=\'' . $row['Table'] . '\';' . PHP_EOL . $createTable;
         }
 
         if ($this->option->if_not_exists) {
