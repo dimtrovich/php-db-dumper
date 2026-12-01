@@ -2,6 +2,15 @@
 
 Toutes les modifications notables apportées à `db-dumper` seront documentées dans ce fichier.
 
+## 1.1.0 - 2026-12-01
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+### What's Changed
+
+* fix: corriger les erreurs typographiques et améliorer les commentaires dans le code by @dimtrovich in https://github.com/dimtrovich/php-db-dumper/pull/13
+
+**Full Changelog**: https://github.com/dimtrovich/php-db-dumper/compare/1.0.0...1.1.0
+
 ## v1.0.0 - 2025-12-01
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
