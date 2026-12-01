@@ -10,6 +10,7 @@
  */
 
 use Dimtrovich\DbDumper\Dumper;
+use Dimtrovich\DbDumper\Option;
 
 use function Kahlan\expect;
 
@@ -24,7 +25,7 @@ describe('Dumper', function () {
 
         expect($fake->getOption()->add_drop_database)->toBeFalsy();
 
-        $option = new Dimtrovich\DbDumper\Option(['add_drop_database' => true]);
+        $option = new Option(['add_drop_database' => true]);
         $fake->setOption($option);
 
         expect($fake->getOption()->add_drop_database)->toBeTruthy();

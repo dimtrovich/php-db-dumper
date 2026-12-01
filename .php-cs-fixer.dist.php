@@ -40,5 +40,5 @@ return Factory::create(new Blitz(), $overrides, $options)->forLibrary(
     'dimtrovich/db-dumper',
     'Dimitri Sitchet Tomkeu',
     'devcode.dst@gmail.com',
-    2024
+    2024,
 );

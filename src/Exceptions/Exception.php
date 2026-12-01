@@ -89,6 +89,8 @@ class Exception extends BaseException
 
     /**
      * @deprecated Use failedToRead()
+     *
+     * @param mixed $filename
      */
     public static function failledToRead($filename): self
     {

@@ -79,7 +79,7 @@ describe('Exporter', function () {
         expect(str_contains($content, 'CREATE TABLE `users`'))->toBeTruthy();
 
         expect(
-            str_contains($content, "INSERT INTO `users` VALUES (1,'Shellie Wolfe','(275) 245-4857','Turkey','scelerisque.lorem@outlook.couk')")
+            str_contains($content, "INSERT INTO `users` VALUES (1,'Shellie Wolfe','(275) 245-4857','Turkey','scelerisque.lorem@outlook.couk')"),
         )->toBeTruthy();
 
         unlink($database);

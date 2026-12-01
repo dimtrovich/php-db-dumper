@@ -544,7 +544,7 @@ class Exporter
         $columnTypes = [];
 
         $columns = $this->pdo->query(
-            $this->adapter->showColumns($tableName)
+            $this->adapter->showColumns($tableName),
         );
         $columns->setFetchMode(PDO::FETCH_ASSOC);
 
@@ -857,7 +857,7 @@ class Exporter
             $this->compressor->write(
                 '--' . PHP_EOL .
                 "-- Dumping data for table `{$tableName}`" . PHP_EOL .
-                '--' . PHP_EOL . PHP_EOL
+                '--' . PHP_EOL . PHP_EOL,
             );
         }
 
@@ -867,20 +867,20 @@ class Exporter
 
         if ($this->option->add_locks) {
             $this->compressor->write(
-                $this->adapter->startAddLockTable($tableName)
+                $this->adapter->startAddLockTable($tableName),
             );
         }
 
         if ($this->option->disable_keys) {
             $this->compressor->write(
-                $this->adapter->startAddDisableKeys($tableName)
+                $this->adapter->startAddDisableKeys($tableName),
             );
         }
 
         // Disable autocommit for faster reload
         if ($this->option->no_autocommit) {
             $this->compressor->write(
-                $this->adapter->startDisableAutocommit()
+                $this->adapter->startDisableAutocommit(),
             );
         }
     }
@@ -894,7 +894,7 @@ class Exporter
     {
         if ($this->option->disable_keys) {
             $this->compressor->write(
-                $this->adapter->endAddDisableKeys($tableName)
+                $this->adapter->endAddDisableKeys($tableName),
             );
         }
 
@@ -909,7 +909,7 @@ class Exporter
         // Commit to enable autocommit
         if ($this->option->no_autocommit) {
             $this->compressor->write(
-                $this->adapter->endDisableAutocommit()
+                $this->adapter->endDisableAutocommit(),
             );
         }
 
@@ -918,7 +918,7 @@ class Exporter
         if (! $this->option->skip_comments) {
             $this->compressor->write(
                 '-- Dumped table `' . $tableName . "` with {$count} row(s)" . PHP_EOL .
-                '--' . PHP_EOL . PHP_EOL
+                '--' . PHP_EOL . PHP_EOL,
             );
         }
     }
